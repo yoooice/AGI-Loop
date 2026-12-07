@@ -4,7 +4,9 @@ tmp-fresh/
 tmp-gh/
 *.log
 *.zip
-loop/
+loop/run.state.json
+loop/run.log.jsonl
+loop/**/events.jsonl
 prototype/assets/
 .DS_Store
 Thumbs.db

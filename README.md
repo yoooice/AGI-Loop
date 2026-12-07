@@ -90,6 +90,14 @@ node serve.mjs --port 5942
 
 ## 四、内核怎么跑
 
+仓库自带一个可以直接跑的最小内核骨架：`loop/run.py`（分派）+ `loop/modules.json`（装配状态）+ `loop/plugins.json`（登记表）+ 一个示例插件 `loop/pulse/ping.py`。装上就有一条从调度到面板的完整链路，其余任务按第五节的写法往 `loop/<层>/` 里加。
+
+```bash
+python loop/run.py --dry      # 看这一轮会跑什么
+python loop/run.py --all      # 立刻跑一遍
+python loop/run.py --status   # 每个任务上次跑的时间
+```
+
 调度靠系统计划任务（Windows）或 cron：每 5 分钟执行一次 `python loop/run.py --tick`，它按各自周期决定这一轮跑哪些任务。
 
 | 任务 | 周期 | 所属层 | 做什么 |
@@ -101,15 +109,9 @@ node serve.mjs --port 5942
 | `plan-check` | 60 分钟 | hand | 报逾期计划 |
 | `gaps-mine` | 7 天 | brain | 从最近的记录里挖「做不到的事」候选 |
 
-手跑与检查：
+上表是这类系统的典型任务，**不是仓库自带的**；自带的只有 `ping`。自己加任务，就是往 `run.py` 的 `TASKS` 表里加一行。
 
-```bash
-python loop/run.py --all --dry    # 只看这一轮会跑什么
-python loop/run.py --all          # 立刻跑一遍
-python loop/run.py --status       # 每个任务上次跑的时间
-```
-
-`--dry` 会输出 `{"would_run": [...], "off": [...]}`，`off` 是被 AGI-Core 关掉的层挡下来的任务。
+`--dry` 输出 `{"would_run": [...], "off": [...]}`：`off` 是被 AGI-Core 关掉的层、或没登记进 `plugins.json` 的任务。
 
 ## 五、插件怎么写
 
@@ -168,12 +170,13 @@ python loop/run.py --status       # 每个任务上次跑的时间
 
 ```text
 agi-loop/
-├── loop/                 内核（可放在独立的数据根，用 AGILOOP_BASE 指）
+├── loop/                 内核骨架（可放到独立数据根，用 AGILOOP_BASE 指）
 │   ├── run.py            唯一入口：--tick / --all / --dry / --status
 │   ├── modules.json      装配状态（面板写，内核读）
-│   ├── plugins.json      插件登记表
-│   ├── pulse/ goal/ forecast/ gaps/ plan/ mood/ think/ purpose/ sign/ reflex/ …
-│   └── …
+│   ├── plugins.json      插件登记表（confirmed 过才进调度）
+│   ├── pulse/
+│   │   └── ping.py       最小示例插件：往 pulse/events.jsonl 写一行
+│   └── （你按层新建 brain/ ear/ eye/ … 目录放自己的插件）
 ├── prototype/
 │   ├── app.html          面板（单文件，零依赖）
 │   ├── assets/           立绘与素材
@@ -183,8 +186,10 @@ agi-loop/
 ├── pack_web.mjs          打分享包（剔除立绘）
 ├── verify_web.mjs        分享包脱敏与完整性检查
 ├── dist/agiloop-web/     分享包产物
-└── dashboard/            旧版看板生成器（build.py / console_build.py）
+└── 使用说明书.md          操作手册（界面、接口、排障）
 ```
+
+`loop/` 是骨架不是成品：`run.py` 的分派表里只有 `ping` 一条，其余任务按第五节的写法自己加。真实跑起来的例子见 `使用说明书.md` 的「跑内核」。
 
 ## 八、分享版
 

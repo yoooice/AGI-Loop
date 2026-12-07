@@ -1,6 +1,6 @@
 {
   "name": "dsh-agiloop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "AGI-LOOP 面板：左侧栏一级入口 + 主面板，内嵌本地 5942 服务（七层账本与装配页）",
   "type": "module",

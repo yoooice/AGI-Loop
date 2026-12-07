@@ -1,0 +1,14 @@
+{
+  "updated": "2026-12-07T15:00:00.000Z",
+  "note": "插槽插件的权威登记表。confirmed:false 的是按文件名推断出来的，面板里黄灯，点确认后才算数。",
+  "plugins": [
+    {
+      "id": "ping",
+      "layer": "heart",
+      "name": "心跳探针",
+      "entry": "loop/pulse/ping.py",
+      "source": "header",
+      "confirmed": true
+    }
+  ]
+}

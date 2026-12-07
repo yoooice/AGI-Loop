@@ -338,7 +338,7 @@ function readDeclarations() {
     const layer = (head.match(/^#\s*layer:\s*([a-z-]+)/m) || [])[1]
     if (!id || !layer) continue
     const nice = (head.match(/^#\s*name:\s*(.+)$/m) || [])[1] || id
-    const dimsRaw = (head.match(/^#\s*dims:\s*(.+)$/m) || [])[1] || ''
+    const dimsRaw = (head.match(/^#\s*dims:[ \t]*(.*)$/m) || [])[1] || ''
     const dims = dimsRaw.split(',').map((s) => s.trim()).filter(Boolean)
     out.push({ id, layer, name: nice.trim(), entry: path.relative(BASE, file).replace(/\\/g, '/'), source: 'header', dims })
   }
