@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agi-loop · 主页 / 装配</title>
+<style>
+  :root{
+    --bg:#07080b; --bg2:#0c0e13; --ink:#eceff5; --dim:#8b93a4; --dim2:#565e70;
+    --acc:#d8ff47;        /* 主色：荧光黄绿 */
+    --acc2:#ff3d81;       /* 点缀：洋红 */
+    --cyan:#63b8ff;
+    --line:rgba(150,170,200,.14);
+    --card:rgba(14,17,23,.86);
+    --skew:-9deg;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ── 背景：网格 + 斜切色带 ── */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bg::before{
+    content:"";position:absolute;inset:-20%;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:64px 64px;opacity:.5;
+    transform:skewY(-6deg);
+  }
+  .bg .slab{position:absolute;background:linear-gradient(180deg,rgba(216,255,71,.07),rgba(216,255,71,0));border-left:1px solid rgba(216,255,71,.25)}
+  .bg .s1{left:6%;top:-10%;width:150px;height:130%;transform:skewX(var(--skew))}
+  .bg .s2{left:20%;top:-10%;width:60px;height:130%;transform:skewX(var(--skew));opacity:.6}
+  .bg .s3{right:8%;top:-10%;width:220px;height:130%;transform:skewX(var(--skew));opacity:.35;background:linear-gradient(180deg,rgba(255,61,129,.08),transparent)}
+  .bg .haze{position:absolute;left:50%;top:52%;width:min(120vh,980px);height:min(120vh,980px);
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(99,184,255,.07) 0%,rgba(99,184,255,.02) 42%,transparent 62%)}
+  /* ── HUD：科技线条盖在脱敏背景板上，人物所在处留空 ── */
+  .hud{
+    position:fixed;inset:0;z-index:3;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(150,210,255,.10) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(150,210,255,.10) 1px,transparent 1px),
+      repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);
+    background-size:56px 56px,56px 56px,100% 3px;
+    -webkit-mask-image:radial-gradient(ellipse 13% 40% at 50% 50%,transparent 72%,#000 100%);
+            mask-image:radial-gradient(ellipse 13% 40% at 50% 50%,transparent 72%,#000 100%);
+  }
+  .hud::before{ /* 中心压暗，背景板退成底噪 */
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse 62% 70% at 50% 52%,rgba(4,7,12,.46),rgba(4,7,12,.26) 58%,transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse 13% 40% at 50% 50%,transparent 72%,#000 100%);
+            mask-image:radial-gradient(ellipse 13% 40% at 50% 50%,transparent 72%,#000 100%);
+  }
+  .hud-ring{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);border-radius:50%;
+    border:1px dashed rgba(150,210,255,.30)}
+  .hud-ring.r1{width:min(98vh,860px);height:min(98vh,860px);border-color:rgba(150,210,255,.34)}
+  .hud-ring.r2{width:min(78vh,690px);height:min(78vh,690px);border-color:rgba(216,255,71,.26)}
+  .hud-ring.r3{width:min(56vh,500px);height:min(56vh,500px);border:1px solid rgba(150,210,255,.14)}
+  .hud-axis{position:absolute;left:0;right:0;top:53%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(150,210,255,.34) 16%,rgba(150,210,255,.34) 84%,transparent)}
+  .hud-axis.v{top:0;bottom:0;left:50%;width:1px;height:auto;
+    background:linear-gradient(180deg,transparent,rgba(150,210,255,.22) 22%,rgba(150,210,255,.22) 78%,transparent)}
+  .hud-corner{position:absolute;width:54px;height:54px;border:1px solid rgba(216,255,71,.30)}
+  .hud-corner.tl{left:34px;top:96px;border-right:0;border-bottom:0}
+  .hud-corner.tr{right:34px;top:96px;border-left:0;border-bottom:0}
+  .hud-corner.bl{left:34px;bottom:44px;border-right:0;border-top:0}
+  .hud-corner.br{right:34px;bottom:44px;border-left:0;border-top:0}
+  .hud-tag{position:absolute;font-size:9px;letter-spacing:.28em;color:rgba(150,210,255,.42)}
+  .hud-tag.tg1{left:100px;bottom:56px}
+  .hud-tag.tg2{right:100px;bottom:56px}
+  .hud-slot{display:none;position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);
+    width:min(30vh,278px);height:min(58vh,520px);border:1px dashed rgba(150,210,255,.30);
+    border-radius:6px;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:rgba(8,12,18,.25)}
+  .hud-slot i{position:absolute;inset:10px;border:1px solid rgba(216,255,71,.12);border-radius:4px}
+  .hud-slot span{font-size:10px;letter-spacing:.32em;color:rgba(150,210,255,.55)}
+  .hud-slot b{font-size:9px;letter-spacing:.18em;color:rgba(150,210,255,.28);font-weight:400}
+
+  /* ── 无立绘版本（打包分享用）：背景板自己站得住 ── */
+  body.nohero #hero{display:none}
+  body.offline .slot .lamp.off{background:rgba(150,170,200,.32);box-shadow:none}
+  body.nohero .hud{-webkit-mask-image:none;mask-image:none;
+    background-size:48px 48px,48px 48px,100% 3px}
+  body.nohero .hud::before{-webkit-mask-image:none;mask-image:none;
+    background:radial-gradient(ellipse 72% 82% at 50% 52%,rgba(6,10,16,.62),rgba(6,10,16,.30) 62%,transparent 88%)}
+  body.nohero .hud-slot{display:flex}
+  body.nohero .hud-ring.r1{width:min(86vh,760px);height:min(86vh,760px)}
+  body.nohero .hud-ring.r2{width:min(66vh,580px);height:min(66vh,580px)}
+  body.nohero .hud-ring.r3{width:min(46vh,400px);height:min(46vh,400px)}
+
+  /* ── 立绘（2.5D） ── */
+  #hero{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;
+    perspective:1400px;
+  }
+  #heroInner{position:relative;width:min(78vh,.78*100vw);height:100%;transform-style:preserve-3d;
+    transition:transform .18s ease-out}
+  #portrait{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    height:100%;aspect-ratio:2048/1152;
+    -webkit-mask-image:radial-gradient(ellipse 68% 74% at 50% 50%,#000 72%,transparent 96%);
+            mask-image:radial-gradient(ellipse 68% 74% at 50% 50%,#000 72%,transparent 96%);
+    animation:breathe 6.5s ease-in-out infinite;
+    filter:saturate(1.05) brightness(1.02);
+  }
+  #portrait .sheet{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+    transition:opacity .28s ease;will-change:opacity;
+  }
+  @keyframes breathe{
+    0%,100%{transform:translate(-50%,-50%) scale(1)}
+    50%{transform:translate(-50%,-51%) scale(1.012)}
+  }
+  /* 边缘扫光 + 顶部高光 */
+  #heroInner .scan{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    height:104%;width:auto;aspect-ratio:1290/724;pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,rgba(150,210,255,.10) 48%,rgba(216,255,71,.10) 51%,transparent 58%);
+    mix-blend-mode:screen;opacity:.55;
+    -webkit-mask-image:radial-gradient(ellipse 52% 56% at 50% 46%,#000 52%,transparent 80%);
+            mask-image:radial-gradient(ellipse 52% 56% at 50% 46%,#000 52%,transparent 80%);
+  }
+
+  /* ── 顶栏 ── */
+  header{
+    position:fixed;left:0;right:0;top:0;height:74px;z-index:10;
+    display:flex;align-items:center;gap:20px;padding:0 34px;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .lock{
+    width:30px;height:30px;display:grid;place-items:center;
+    background:var(--acc);color:#0a0c10;font-weight:800;font-size:15px;
+    clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%);
+  }
+  .brand .t1{font-size:15px;font-weight:800;letter-spacing:.22em}
+  .brand .t2{font-size:10px;letter-spacing:.3em;color:var(--dim2)}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--dim);letter-spacing:.14em}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);display:inline-block;margin-right:7px}
+
+  /* ── 页签 ── */
+  #tabs{position:fixed;left:34px;top:96px;z-index:12;display:flex;flex-direction:column;gap:8px}
+  #tabs button{
+    width:104px;padding:11px 0;border:0;cursor:pointer;font-family:inherit;
+    font-size:12px;letter-spacing:.18em;color:var(--dim2);background:rgba(12,16,22,.7);
+    border-left:2px solid transparent;text-align:center;transition:.18s;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);
+  }
+  #tabs button:hover{color:var(--ink)}
+  #tabs button.on{color:#0a0c10;background:var(--acc);border-left-color:#fff;font-weight:700}
+
+  /* ── 左侧模块列表 ── */
+  #list{
+    position:fixed;left:34px;top:210px;z-index:11;width:250px;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .mod{
+    display:flex;align-items:center;gap:11px;padding:10px 12px;cursor:pointer;
+    background:rgba(12,16,22,.66);border-left:2px solid rgba(150,170,200,.18);
+    transition:.16s;position:relative;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+  }
+  .mod:hover{background:rgba(24,30,40,.86);border-left-color:var(--cyan)}
+  .mod.on{background:rgba(216,255,71,.10);border-left-color:var(--acc)}
+  .mod .idx{font-size:10px;color:var(--dim2);font-variant-numeric:tabular-nums;width:22px}
+  .mod .nm{font-size:13px;letter-spacing:.04em}
+  .mod .st{margin-left:auto;font-size:9px;letter-spacing:.14em;padding:2px 6px;border-radius:2px}
+  .mod .st.on{background:rgba(216,255,71,.18);color:var(--acc)}
+  .mod .st.off{background:rgba(150,170,200,.10);color:var(--dim2)}
+  .mod .st.wait{background:rgba(255,61,129,.14);color:var(--acc2)}
+
+  /* ── 右侧数据面板 ── */
+  #panel{
+    position:fixed;right:34px;top:96px;bottom:34px;z-index:11;width:400px;
+    background:var(--card);border:1px solid var(--line);
+    display:flex;flex-direction:column;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%);
+    backdrop-filter:blur(6px);
+  }
+  #panel .ph{padding:22px 24px 16px;border-bottom:1px solid var(--line);position:relative}
+  #panel .ph .k{font-size:10px;letter-spacing:.26em;color:var(--acc2)}
+  #panel .ph h1{font-size:26px;letter-spacing:.02em;margin:7px 0 4px;font-weight:800}
+  #panel .ph .s{font-size:12px;color:var(--dim);line-height:1.7}
+  #panel .ph .corner{position:absolute;right:18px;top:18px;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:11px;color:var(--dim2)}
+  #panel .pb{padding:14px 24px;overflow:auto;flex:1}
+  .stat{display:flex;align-items:baseline;padding:8px 0;border-bottom:1px dashed rgba(150,170,200,.10)}
+  .stat:last-child{border:0}
+  .stat .k{font-size:12.5px;color:var(--dim)}
+  .stat .v{margin-left:auto;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;
+    max-width:64%;text-align:right;word-break:break-word;line-height:1.35}
+  .stat .v.ok{color:var(--acc)} .stat .v.warn{color:var(--acc2)} .stat .v.dim{color:var(--dim2);font-size:13px;font-weight:500}
+  /* 条形 */
+  .bar{height:5px;background:rgba(150,170,200,.12);margin:6px 0 2px;position:relative}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);display:block}
+  .bar.pink i{background:var(--acc2)}
+  #panel .pf{padding:16px 24px 20px;border-top:1px solid var(--line);display:flex;gap:10px}
+  .btn{
+    flex:1;padding:12px;border:0;cursor:pointer;font-family:inherit;font-size:13px;letter-spacing:.12em;
+    background:var(--acc);color:#0a0c10;font-weight:800;transition:.16s;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+  }
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);font-weight:500;
+    clip-path:none}
+  .btn.ghost:hover{color:var(--acc2);border-color:var(--acc2)}
+  /* ── 装配页：左＝插件插槽，右＝数据框 ── */
+  #slots{display:none}
+  body.home #list{display:none}
+  body.home #panel{display:none}
+  body.home #status{display:none}
+  body.home #hint{display:none}
+  body.assemble #list{display:none}
+  body.assemble #hint{display:none}
+  body.assemble #panel{width:468px}
+  body.assemble #panel .ph h1{color:var(--acc)}
+  body.assemble #slots{
+    display:flex;flex-direction:column;gap:6px;
+    position:fixed;left:34px;top:196px;bottom:74px;width:300px;z-index:11;
+    overflow:auto;padding-right:4px;
+  }
+  #slots .sh{display:flex;align-items:baseline;justify-content:space-between;
+    font-size:10px;letter-spacing:.26em;color:var(--dim2);padding:2px 2px 5px}
+  #slots .sh b{color:var(--acc);font-size:11px;letter-spacing:.14em}
+  .slot{display:flex;align-items:center;gap:10px;min-height:50px;padding:8px 10px;flex:none;
+    background:rgba(10,13,18,.72);border:1px solid rgba(150,170,200,.14);
+    border-left:2px solid rgba(150,170,200,.2);position:relative;transition:.16s;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+  .slot .no{font-size:9.5px;letter-spacing:.1em;color:var(--dim2);width:26px;flex:none}
+  .slot .txt{min-width:0}
+  .slot .nm{font-size:12.5px;letter-spacing:.03em}
+  .slot .kd{font-size:9px;color:var(--dim2);letter-spacing:.1em;margin-top:2px}
+  .slot .lamp{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--dim2);flex:none}
+  .slot .lamp.on{background:var(--acc);box-shadow:0 0 10px rgba(216,255,71,.75)}
+  .slot .lamp.off{background:#ff4d5e;box-shadow:0 0 10px rgba(255,77,94,.7)}
+  .slot .lamp.wait{background:#ffb020;box-shadow:0 0 10px rgba(255,176,32,.65)}
+  .slot.filled{cursor:pointer;border-left-color:var(--acc)}
+  .slot.filled .lamp{background:var(--acc);box-shadow:0 0 10px rgba(216,255,71,.7)}
+  /* 选中只做底色高亮：不换灯的颜色、不换左侧竖条，免得和状态色撞 */
+  .slot.filled.sel{background:rgba(216,255,71,.075);box-shadow:inset 0 0 0 1px rgba(216,255,71,.28)}
+  .slot.empty{border-style:dashed;border-color:rgba(150,170,200,.24);color:var(--dim2);font-size:11px}
+  .slot.over{border-color:var(--acc);border-style:solid;background:rgba(216,255,71,.09)}
+  .slot .eject{position:absolute;right:8px;bottom:5px;font-size:9px;letter-spacing:.14em;
+    color:var(--dim2);opacity:0;transition:.15s;cursor:pointer}
+  .slot.filled:hover .eject{opacity:1}
+  .slot .eject:hover{color:var(--acc2)}
+  .tray{display:flex;flex-wrap:wrap;gap:6px;padding:5px 2px 2px}
+  .chip{font-size:11px;padding:6px 10px;letter-spacing:.06em;cursor:grab;
+    background:rgba(20,26,34,.9);border:1px solid rgba(150,170,200,.2)}
+  .chip:hover{border-color:var(--cyan);color:var(--cyan)}
+  .chip:active{cursor:grabbing}
+  .tray .none{font-size:10px;color:var(--dim2);letter-spacing:.1em;padding:6px 2px}
+
+  /* AGI-Core 总开关行 */
+  .core-line{display:flex;align-items:center;gap:10px;padding:9px 10px;flex:none;
+    background:rgba(10,13,18,.72);border:1px solid rgba(150,170,200,.16);
+    border-left:2px solid rgba(150,170,200,.25);transition:.16s}
+  .core-line.on{border-left-color:var(--acc)}
+  .core-line .nm{font-size:12.5px;letter-spacing:.04em}
+  .core-line .kd{font-size:9px;color:var(--dim2);letter-spacing:.1em;margin-top:2px}
+  .sw{margin-left:auto;position:relative;width:38px;height:20px;border-radius:10px;flex:none;
+    background:rgba(150,170,200,.2);cursor:pointer;transition:.18s}
+  .sw i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;
+    background:#8b949e;transition:.18s}
+  .sw.on{background:rgba(216,255,71,.26)}
+  .sw.on i{left:21px;background:var(--acc);box-shadow:0 0 10px rgba(216,255,71,.8)}
+  .slot.locked{opacity:.44;pointer-events:none;filter:grayscale(.45)}
+
+  /* ── 右栏：分项 / 近 7 天 / 最近事件 ── */
+  .meters{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+  .m-row{display:grid;grid-template-columns:88px 42px 1fr;align-items:center;gap:8px}
+  .m-k{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-v{font-size:11px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+  .m-bar{height:4px;background:rgba(150,170,200,.14);position:relative;display:block}
+  .m-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
+  .spark{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:66px}
+  .spark .d{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
+  .spark .d i{width:100%;min-height:2px;background:linear-gradient(180deg,var(--acc),rgba(216,255,71,.16))}
+  .spark .d span{font-size:8.5px;color:var(--dim2);letter-spacing:.02em}
+  .mg-name{font-size:9.5px;letter-spacing:.18em;color:var(--dim2);margin:13px 0 6px}
+  .mg-none{font-size:11px;color:var(--dim2);padding:0 0 6px}
+  .ev{display:grid;grid-template-columns:58px 1fr;gap:9px;padding:5px 0;border-bottom:1px solid rgba(150,170,200,.07)}
+  .ev:last-child{border-bottom:0}
+  .ev-t{font-size:9.5px;color:var(--dim2);padding-top:1px;letter-spacing:.02em}
+  .ev-x{font-size:11px;color:var(--dim);line-height:1.55}
+  .ev-k{font-weight:400;color:var(--dim2);font-size:9.5px;letter-spacing:.06em;margin-right:6px}
+  .ev-w{font-style:normal;color:var(--dim2);font-size:9.5px;margin-left:8px}
+  .ev-sub{font-size:10px;color:var(--dim2);margin-top:3px;letter-spacing:.02em}
+
+  /* ── 图表 ── */
+  .chart-h{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:9.5px;letter-spacing:.24em;color:var(--dim2);margin:12px 0 6px;
+    border-top:1px solid rgba(150,170,200,.10);padding-top:9px}
+  .chart-h s{text-decoration:none;color:var(--dim2);opacity:.7}
+  .gauge-wrap{display:flex;align-items:center;gap:16px;padding:2px 0 4px}
+  .gauge-wrap svg{flex:none}
+  .gauge-num{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .gauge-num small{font-size:13px;color:var(--dim2);font-weight:500;margin-left:2px}
+  .gauge-sub{font-size:10px;color:var(--dim2);letter-spacing:.18em;margin-top:7px}
+  .radar{display:block;margin:2px auto}
+  .radar text{font-size:9px;fill:var(--dim2);letter-spacing:.05em}
+  .radar .ax{stroke:rgba(150,170,200,.16);stroke-width:.8}
+  .radar .grid{fill:none;stroke:rgba(150,170,200,.11);stroke-width:.8}
+  .radar .poly{fill:rgba(216,255,71,.15);stroke:var(--acc);stroke-width:1.3}
+  .radar .pt{fill:var(--acc)}
+  .radar .pt.on{fill:var(--acc2);stroke:var(--acc2)}
+  .cols{display:flex;align-items:flex-end;gap:7px;height:66px;padding:0 0 2px}
+  .cols .c{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+  .cols .c i{display:block;width:100%;min-height:2px;background:linear-gradient(180deg,var(--acc),rgba(216,255,71,.2))}
+  .cols .c.on i{background:linear-gradient(180deg,var(--acc2),rgba(255,61,129,.2))}
+  .cols .c span{font-size:8.5px;letter-spacing:.04em;color:var(--dim2);white-space:nowrap}
+  .cols .c b{font-size:8.5px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
+  /* 插槽里的插件窗：已装的一个个排开，末尾永远是「+」 */
+  .wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;padding:10px 0 2px}
+  .win{min-width:0;padding:9px 11px 8px;background:rgba(12,16,22,.9);
+    border:1px solid rgba(150,170,200,.16);border-left:2px solid var(--acc);position:relative}
+  .win .wt{font-size:12.5px;letter-spacing:.03em;padding-right:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .win .wi{font-size:9.5px;color:var(--dim2);letter-spacing:.12em;margin-top:3px}
+  .win .wx{position:absolute;right:6px;top:5px;font-size:9px;letter-spacing:.1em;color:var(--dim2);cursor:pointer;opacity:0;transition:.15s}
+  .win:hover .wx{opacity:1}
+  .win .wx:hover{color:#ff5a5a}
+  /* 黄灯条目：推断归层、还没确认的插件 */
+  .win-pend{border-left-color:#ffb020;background:rgba(40,28,8,.55)}
+  .win-pend .wt{color:#ffcf70}
+  .win .wx.ok{opacity:1;color:#d8ff47}
+  .win .wx.ok:hover{color:#fff}
+  .win-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-width:76px;border-left-color:rgba(150,170,200,.2);border-style:dashed;cursor:pointer;color:var(--dim2)}
+  .win-add:hover{border-color:var(--acc);color:var(--acc)}
+  .win-add b{font-size:20px;line-height:1;font-weight:400}
+  .win-add span{font-size:9px;letter-spacing:.14em}
+  .win-add.deny{cursor:not-allowed;opacity:.45}
+  .pick{margin-top:10px;border:1px solid rgba(150,170,200,.16);background:rgba(10,13,18,.75);padding:10px}
+  .pick .ph{font-size:9.5px;letter-spacing:.2em;color:var(--dim2);margin-bottom:8px}
+  .pick .row{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid rgba(150,170,200,.08)}
+  .pick .row:first-of-type{border-top:0}
+  .pick .nm{font-size:12px}
+  .pick .fi{font-size:9.5px;color:var(--dim2);letter-spacing:.06em;margin-left:auto}
+  .pick .yes{font-size:10px;letter-spacing:.1em;padding:3px 9px;background:var(--acc);color:#0b0d10;cursor:pointer;font-weight:600}
+  .pick .yes:hover{filter:brightness(1.1)}
+  .pick .none{font-size:11px;color:var(--dim2);line-height:1.8}
+
+  .cha2{display:flex;align-items:flex-end;gap:12px;padding-top:2px}
+  .cha2 .cols{flex:1;height:132px;min-width:0}
+  .cha2 .radar{flex:none}
+  .cha2 .gauge-wrap{flex:none;width:190px;gap:8px}
+  .meta-line{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;
+    color:var(--dim2);padding:0 0 9px;margin-bottom:10px;border-bottom:1px solid rgba(150,170,200,.10)}
+  .meta-line .ok{color:var(--acc)}
+  .meta-line .warn{color:var(--acc2)}
+  .bars-mini{flex:1;min-width:0}
+  .bars-mini .stat{padding:3px 0;border:0}
+  .bars-mini .stat .k{font-size:11px}
+  .bars-mini .stat .v{font-size:12px}
+  .bars-mini .bar{height:4px;margin:2px 0 6px}
+  /* 底部状态条 */
+  #status{
+    position:fixed;left:34px;bottom:30px;z-index:11;display:flex;gap:26px;
+    font-size:10.5px;letter-spacing:.16em;color:var(--dim2);
+  }
+  #status b{color:var(--dim);font-weight:600}
+  #hint{position:fixed;right:34px;bottom:30px;z-index:11;font-size:10.5px;letter-spacing:.14em;color:var(--dim2)}
+  /* 装配闪光 */
+  .flash{position:fixed;inset:0;z-index:20;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(216,255,71,.55),transparent 55%);opacity:0}
+  .flash.go{animation:fl .6s ease-out}
+  @keyframes fl{0%{opacity:0}22%{opacity:.85}100%{opacity:0}}
+  /* ── 尺寸适配：小屏压高度，优先保住插槽与面板的可读性 ── */
+  #status{
+    background:linear-gradient(90deg,rgba(8,11,16,.92) 0%,rgba(8,11,16,.55) 55%,transparent 100%);
+    padding:10px 14px 10px 0;
+  }
+  #slots::-webkit-scrollbar{width:5px}
+  #slots::-webkit-scrollbar-thumb{background:rgba(150,170,200,.28)}
+  @media (max-height: 820px){
+    #tabs{top:84px}
+    #tabs button{padding:9px 0}
+    body.assemble #slots{top:168px;bottom:84px}
+    .core-line{padding:7px 9px}
+    .slot{min-height:40px;padding:6px 9px;gap:8px}
+    .slot .no{width:24px}
+    .slot .nm{font-size:11.5px}
+    .slot .kd{font-size:8.5px;margin-top:1px}
+    #panel{top:84px;bottom:30px}
+    #panel .ph{padding:16px 20px 12px}
+    #panel .ph h1{font-size:22px}
+    #panel .pb{padding:10px 20px}
+    .stat{padding:6px 0}
+    .stat .v{font-size:15px}
+  }
+  @media (max-height: 700px){
+    body.assemble #slots{top:150px;bottom:74px;gap:4px}
+    .slot{min-height:34px;padding:4px 9px}
+    .slot .nm{font-size:11px}
+    .slot .kd{font-size:8px;margin-top:0}
+    .core-line{padding:5px 9px}
+    #status{font-size:9.5px;bottom:24px}
+    #hint{bottom:24px;font-size:9.5px}
+  }
+  body.assemble .hud-tag{display:none}
+  #panel .pb::-webkit-scrollbar{width:6px}
+  #panel .pb::-webkit-scrollbar-thumb{background:rgba(150,170,200,.26)}
+  #panel .pb::-webkit-scrollbar-track{background:transparent}
+  @media (max-width: 1180px){
+    body.assemble #panel{width:420px}
+  }
+  @media (max-width: 1040px){
+    body.assemble #panel{width:380px}
+    body.assemble #slots{width:272px}
+    #panel{right:24px}
+    #hint{right:24px}
+  }
+</style>
+</head>
+<body class="home">
+
+<div class="bg">
+  <div class="haze"></div>
+
+  <div class="slab s1"></div>
+
+<div class="slab s2"></div><div class="slab s3"></div>
+</div>
+
+<div class="hud" aria-hidden="true">
+  <div class="hud-ring r1"></div>
+  <div class="hud-ring r2"></div>
+  <div class="hud-ring r3"></div>
+  <div class="hud-axis"></div><div class="hud-axis v"></div>
+  <i class="hud-corner tl"></i><i class="hud-corner tr"></i>
+  <i class="hud-corner bl"></i><i class="hud-corner br"></i>
+  <span class="hud-tag tg1">SYS / AGI-LOOP</span>
+  <span class="hud-tag tg2">LINK 07 · STABLE</span>
+  <div class="hud-slot"><i></i><span>HERO SLOT · 立绘预留位</span><b>assets / hero-*.png</b></div>
+</div>
+
+<div id="hero">
+  <div id="heroInner">
+    <div id="portrait">
+      <img class="sheet" data-i="0" src="assets/hero-back.png" alt="">
+      <img class="sheet" data-i="1" src="assets/hero-side.png" alt="">
+      <img class="sheet" data-i="2" src="assets/hero-three.png" alt="">
+      <img class="sheet" data-i="3" src="assets/hero-front.png" alt="">
+    </div>
+    <div class="scan"></div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="lock">Λ</div>
+    <div>
+      <div class="t1">AGI-LOOP</div>
+      <div class="t2">KERNEL / SHELL</div>
+    </div>
+  </div>
+  <div class="clock"><span class="dot"></span><span id="clock">--:--:--</span></div>
+</header>
+
+<div id="tabs">
+  <button data-page="home" class="on">主页</button>
+  <button data-page="assemble">装配</button>
+</div>
+
+<div id="list"></div>
+<div id="slots"></div>
+
+<div id="panel">
+  <div class="ph">
+    <div class="k" id="pKind">MODULE</div>
+    <h1 id="pName">—</h1>
+    <div class="s" id="pDesc">—</div>
+    <div class="corner" id="pIdx">01</div>
+  </div>
+  <div class="pb" id="pBody"></div>
+  <div class="pf" id="pFoot"></div>
+</div>
+
+<div id="status">
+  <span>运行 <b id="stTask">5 项</b></span>
+  <span>已装 <b id="stOn">1 / 7</b></span>
+  <span>情绪 <b id="stMood">无聊 0</b></span>
+</div>
+<div id="hint">点左侧模块看数据</div>
+<div class="flash" id="flash"></div>
+
+<script>
+const MODULES = [
+  { id:'brain', idx:'01', name:'目标', kind:'认知层', anchor:[50,12],
+    desc:'我想让某件事发生，并且知道下一步做什么。',
+    rows:[['活跃目标','2 条',''],['最近到期','01-04',''],['下一步','2 / 2 已写','ok'],['为什么可追','2 / 2 有据','ok']],
+    bar:[['目标推进',0.62]], on:false },
+  { id:'ear', idx:'02', name:'听觉', kind:'感知层', anchor:[26,34],
+    desc:'听见你叫我的名字，而不是等你打字。',
+    rows:[['今日命中','2 次','ok'],['最近一次','6 小时前',''],['阈值','0.25 / 2.5',''],['常驻任务','运行中','ok']],
+    bar:[['唤醒灵敏度',0.78]], on:false },
+  { id:'eye', idx:'03', name:'押注', kind:'判断层', anchor:[45,35],
+    desc:'把判断写成可判真假的一句话，然后被现实打脸。',
+    rows:[['未结','3 条',''],['已结','2 条',''],['命中率','100%','ok'],['Brier','样本不足','warn']],
+    bar:[['命中率',1.0]], on:false },
+  { id:'mouth', idx:'04', name:'先开口', kind:'表达层', anchor:[50,60],
+    desc:'决定说不说、说给谁，而不是等被问。',
+    rows:[['今日起念','0 次',''],['当前通道','屏幕',''],['安静时段','23:00–10:00',''],['最近事件','contact','']],
+    bar:[['开口意愿',0.34]], on:false },
+  { id:'heart', idx:'05', name:'情绪', kind:'状态层', anchor:[50,72],
+    desc:'会漂的一层。越阈才开口。',
+    rows:[['无聊','0.0 不闲',''],['好奇','20.6 有点想知道',''],['开心','17.8 平',''],['已启用','1 / 13','warn']],
+    bar:[['好奇',0.21],['无聊',0.0]], on:true },
+  { id:'hand', idx:'06', name:'计划', kind:'执行层', anchor:[74,60],
+    desc:'到点该做的事，不需要想起来。',
+    rows:[['待办','1 件',''],['逾期','0 件','ok'],['周期任务','5 项','ok'],['上一轮','14:53 全 ok','ok']],
+    bar:[['健康度',0.96]], on:false },
+  { id:'tail', idx:'07', name:'反射', kind:'冻结层', anchor:[82,86],
+    desc:'规则和网络同一层，都是冻结的函数。',
+    rows:[['当前层','rules v1',''],['通关率','97%（200 局）','ok'],['达标线','0.9 / ≥30 次',''],['下一次','网络 86.5% 未达','warn']],
+    bar:[['达标进度',0.86]], on:false },
+];
+
+/* 每层名下挂的周期任务（与 loop/run.py 的 TASKS 对齐）；用来算「运行 N 项」 */
+const TASK_LAYERS = { brain:'goal-sync', ear:'brief', eye:'forecast-sync', heart:'pulse', hand:'plan-check' };
+
+const KEY = 'agiloop.app.v1';
+const LIVE = {"brain": {"rows": [["活跃目标", "2 条", ""], ["最近到期", "01-04 16:2", ""], ["下一步", "2 / 2 已写", "ok"], ["为什么可追", "2 / 2 有据", "ok"]], "bar": [["目标推进", 0.67]]}, "ear": {"rows": [["今日命中", "0 次", ""], ["最近一次", "—", ""], ["阈值", "0.25 / 2.5", ""], ["常驻任务", "运行中", "ok"]], "bar": [["唤醒灵敏度", 0.8]]}, "eye": {"rows": [["未结", "3 条", ""], ["已结", "2 条", ""], ["命中率", "100%", "ok"], ["Brier", "样本不足", "warn"]], "bar": [["命中率", 1.0]]}, "mouth": {"rows": [["最近事件", "praise", ""], ["事件条数", "10 条", ""], ["安静时段", "23:00–10:00", ""], ["通道", "屏幕 / QQ", ""]], "bar": [["开口意愿", 0.3]]}, "heart": {"rows": [["affection", "50.0 平常", ""], ["happy", "28.2 平", ""], ["curious", "23.6 有点想知道", ""], ["已启用", "1 / 13", "warn"]], "bar": [["affection", 0.5], ["happy", 0.28]]}, "hand": {"rows": [["周期任务", "5 项", "ok"], ["上一轮", "2026-12-06 16:35", ""], ["成功", "5 / 5", "ok"], ["逾期", "1 件", "warn"]], "bar": [["健康度", 1.0]]}, "tail": {"rows": [["当前层", "rules v1", ""], ["置信度", "97%", "ok"], ["样本", "200 次", "ok"], ["达标线", "0.9 / ≥30 次", ""]], "bar": [["达标进度", 0.97]]}};
+if (LIVE) MODULES.forEach(m => { if (LIVE[m.id]) Object.assign(m, LIVE[m.id]); });
+let state = { page:'home', active:'heart', core:true, on: JSON.parse(localStorage.getItem(KEY) || '["heart"]'), slots: null, catalog: {} };
+const save = () => localStorage.setItem(KEY, JSON.stringify({ core: state.core, on: state.on }));
+const $ = s => document.querySelector(s);
+
+/* 立绘容器（视差用） */
+const heroInner = $('#heroInner');
+
+function renderList(){
+  const box = $('#list');
+  box.innerHTML = '';
+  MODULES.forEach(m => {
+    const on = slotFilled(m.id);
+    const el = document.createElement('div');
+    el.className = 'mod' + (state.active === m.id ? ' on' : '');
+    el.dataset.id = m.id;
+    el.innerHTML = `<span class="idx">${m.idx}</span><span class="nm">${m.name}</span>
+      <span class="st ${on ? 'on' : 'off'}">${on ? '已装' : '未装'}</span>`;
+    el.onclick = () => select(m.id);
+    box.appendChild(el);
+  });
+  updateStatus();
+}
+
+/* 底部状态条：已装层数 + 真正会跑的任务数（按层的 on 状态算，不是写死的） */
+function updateStatus(){
+  const on = MODULES.filter(m => slotFilled(m.id)).map(m => m.id);
+  const n = on.filter(id => TASK_LAYERS[id]).length;
+  const st = $('#stTask'); if (st) st.textContent = coreOn() ? `${n} 项` : `${n} 项 · 独立`;
+  const so = $('#stOn'); if (so) so.textContent = `${on.length} / ${MODULES.length}`;
+}
+
+/* ── 插槽面板（装配页左栏） ── */
+let dragId = null;
+
+/* 插槽栏的显示名：与内核里的模块 id 对应，按 2026-12-07 的命名约定 */
+const SLOT_LABEL = {
+  brain: '记忆', ear: '听觉神经', eye: '视觉神经', mouth: '表达',
+  heart: '情绪', hand: '执行', tail: '拓展插槽',
+};
+
+function coreOn(){ return state.core !== false; }
+
+function slotPlugins(id){ return (state.slots && state.slots[id]) || []; }
+function slotFilled(id){ return slotPlugins(id).length > 0; }
+
+function renderSlots(){
+  const box = $('#slots');
+  if (!box) return;
+  const core = coreOn();
+  const n = MODULES.filter(m => slotFilled(m.id)).length;
+
+  let html = `<div class="sh"><span>AGI-CORE</span><b>${core ? 'ON' : 'OFF'}</b></div>
+    <div class="core-line${core ? ' on' : ''}" data-core="1">
+      <div><div class="nm">AGI-Core</div><div class="kd">core · 总开关</div></div>
+      <span class="sw${core ? ' on' : ''}" data-switch="1"><i></i></span>
+    </div>`;
+
+  html += `<div class="sh" style="margin-top:12px"><span>插件插槽</span><b>${n} / ${MODULES.length}</b></div>`;
+  MODULES.forEach(m => {
+    const ps = slotPlugins(m.id);
+    const pend = (state.pending && state.pending[m.id]) || [];
+    const sel = state.active === m.id ? ' sel' : '';
+    const lock = core ? '' : ' locked';
+    const lamp = ps.length ? 'on' : (pend.length ? 'wait' : 'off');
+    html += `<div class="slot${ps.length ? ' filled' : ''}${sel}${lock}" data-slot="${m.id}">
+        <span class="no">S${m.idx}</span>
+        <div class="txt"><div class="nm">${SLOT_LABEL[m.id] || m.name}</div><div class="kd">${m.id}</div></div>
+        <i class="lamp ${lamp}"></i>
+      </div>`;
+  });
+  html += `<div class="sh" style="margin-top:12px"><span>提示</span><s>${core ? '点插槽 → 右边加插件' : '先开 AGI-Core'}</s></div>`;
+  box.innerHTML = html;
+
+  box.querySelector('.core-line').onclick = () => toggleCore(!core);
+  box.querySelectorAll('.slot').forEach(el => {
+    el.onclick = () => {
+      if (!coreOn()) { $('#hint').textContent = 'AGI-Core 关着：插槽锁定，先打开总开关'; return; }
+      select(el.dataset.slot);
+    };
+  });
+  updateStatus();
+}
+
+/* ── 图表：雷达 / 环形 / 对位柱 ── */
+function radarSVG(){
+  const n = MODULES.length, cx = 120, cy = 112, r = 74;
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n;
+  const pt = (i, v) => [cx + Math.cos(ang(i)) * r * v, cy + Math.sin(ang(i)) * r * v];
+  const f = p => p.map(x => x.toFixed(1)).join(',');
+  let g = '';
+  [.25, .5, .75, 1].forEach(v => {
+    g += `<polygon class="grid" points="${MODULES.map((_, i) => f(pt(i, v))).join(' ')}"/>`;
+  });
+  MODULES.forEach((_, i) => {
+    const [x, y] = pt(i, 1);
+    g += `<line class="ax" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+  });
+  const vals = MODULES.map(m => Math.max(0, Math.min(1, (m.bar[0] || [, 0])[1])));
+  g += `<polygon class="poly" points="${vals.map((v, i) => f(pt(i, v))).join(' ')}"/>`;
+  MODULES.forEach((m, i) => {
+    const [x, y] = pt(i, vals[i]);
+    const on = m.id === state.active;
+    g += `<circle class="pt${on ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 3.4 : 2.2}"/>`;
+    const [lx, ly] = pt(i, 1.26);
+    const anchor = Math.abs(lx - cx) < 7 ? 'middle' : (lx > cx ? 'start' : 'end');
+    g += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anchor}">${m.name}</text>`;
+  });
+  return `<svg class="radar" width="208" height="194" viewBox="0 0 240 224">${g}</svg>`;
+}
+
+function gaugeSVG(v, pink){
+  v = Math.max(0, Math.min(1, v));
+  const r = 30, c = 2 * Math.PI * r;
+  const col = pink ? 'var(--acc2)' : 'var(--acc)';
+  return `<svg width="86" height="86" viewBox="0 0 86 86">
+    <circle cx="43" cy="43" r="${r}" fill="none" stroke="rgba(150,170,200,.13)" stroke-width="7"/>
+    <circle cx="43" cy="43" r="${r}" fill="none" stroke="${col}" stroke-width="7"
+      stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 43 43)"/>
+  </svg>`;
+}
+
+function colsHTML(){
+  return `<div class="cols">` + MODULES.map(m => {
+    const v = Math.max(0, Math.min(1, (m.bar[0] || [, 0])[1]));
+    const on = m.id === state.active;
+    return `<div class="c${on ? ' on' : ''}"><b>${Math.round(v * 100)}</b>
+      <i style="height:${(v * 62).toFixed(0)}px"></i><span>${m.name}</span></div>`;
+  }).join('') + `</div>`;
+}
+
+function select(id){
+  if (!id || id === 'core') return;
+  state.active = id;
+  const m = MODULES.find(x => x.id === id);
+  const on = slotFilled(id);
+  if (state.page === 'assemble'){ state.active = id; renderSlotPanel(m); renderSlots(); return; }
+  $('#pKind').textContent = m.kind.toUpperCase() + ' / MODULE ' + m.idx;
+  $('#pName').textContent = m.name;
+  $('#pDesc').textContent = m.desc;
+  $('#pIdx').textContent = m.idx;
+
+  const bars = m.bar.map(([k, v]) =>
+    `<div class="stat"><span class="k">${k}</span><span class="v ${v >= .7 ? 'ok' : v > 0 ? '' : 'dim'}">${Math.round(v * 100)}%</span></div>
+     <div class="bar"><i style="width:${Math.round(v * 100)}%"></i></div>`).join('');
+  const rows = m.rows.map(([k, v, cls]) =>
+    `<div class="stat"><span class="k">${k}</span><span class="v ${cls || ''}">${v}</span></div>`).join('');
+
+  if (state.page === 'home'){
+    $('#pBody').innerHTML = on
+      ? rows + `<div style="margin-top:14px">${bars}</div>`
+      : `<div style="padding:26px 0;color:var(--dim2);font-size:12.5px;line-height:1.9">
+           这一层还没装。<br>去「装配」页把它接进来，主页才看得到数值。
+         </div>`;
+    $('#pFoot').innerHTML = on
+      ? `<button class="btn ghost" id="goAssemble">去装配页看它装了什么</button>`
+      : `<button class="btn" id="goAssemble">去装配</button>`;
+    const b = $('#goAssemble'); if (b) b.onclick = () => setPage('assemble');
+  } else {
+    renderSlotPanel(m);
+  }
+  if (state.page === 'assemble'){ renderSlots(); } else { renderList(); }
+}
+
+/* ── 插槽面板：已装插件的窗体链 + 末尾的「+」 ── */
+function renderSlotPanel(m){
+  const ps = slotPlugins(m.id);
+  const core = coreOn();
+  $('#pKind').textContent = 'SLOT ' + m.idx + ' / ' + m.id.toUpperCase();
+  $('#pName').textContent = SLOT_LABEL[m.id] || m.name;
+  $('#pDesc').textContent = ps.length ? `已接 ${ps.length} 个插件` : '空槽 · 还没接插件';
+  $('#pIdx').textContent = m.idx;
+
+  const cards = ps.map(id => {
+    const c = (state.catalog && state.catalog[id]) || {};
+    return `<div class="win">
+      <div class="wt">${c.name || id}</div><div class="wi">${id}</div>
+      <span class="wx" data-unplug="${id}">断开</span></div>`;
+  }).join('');
+
+  const pend = (state.pending && state.pending[m.id]) || [];
+  const pendCards = pend.map(p => `<div class="win win-pend">
+      <div class="wt">${p.name}</div><div class="wi">${p.source === 'inferred' ? '推断 · 待确认' : '待确认'}</div>
+      <span class="wx ok" data-confirm="${p.id}">确认</span></div>`).join('');
+
+  const prim = m.bar[0] || ['主指标', 0];
+  const pv = Math.max(0, Math.min(1, prim[1]));
+  /* 情绪层只看实时数值：直接读 mood.json 的全部维度，不拉历史、不抓事件 */
+  const staticOnly = m.id === 'heart';
+
+  const barsHTML = m.bar.map(([k, v]) =>
+    `<div class="m-row"><span class="m-k">${k}</span><span class="m-v">${Math.round(v * 100)}%</span>
+       <span class="m-bar"><i style="width:${Math.round(v * 100)}%"></i></span></div>`).join('');
+
+  const body = staticOnly
+    ? `<div class="chart-h"><span>分项</span><s id="moodCount">读取中…</s></div><div id="moodwrap"></div>`
+    : `<div id="detail"></div>`;
+
+  $('#pBody').innerHTML = `
+    <div class="meta-line"><span>写入 ${m.id}.*</span>
+      <span class="${ps.length ? 'ok' : 'warn'}">${ps.length ? ps.length + ' 个插件' : (state.offline ? '空槽 · 离线预览' : '空槽 · 红灯')}</span></div>
+    <div class="wins">${cards}${pendCards}<div class="win win-add${core ? '' : ' deny'}" data-add="1"><b>+</b><span>加插件</span></div></div>
+    <div id="picker"></div>
+    ${body}`;
+
+  $('#pFoot').innerHTML = '';
+  if (staticOnly) loadMood(); else loadSlotDetail(m.id);
+
+  const add = $('#pBody .win-add');
+  if (add) add.onclick = () => {
+    if (!coreOn()) { $('#hint').textContent = 'AGI-Core 关着：插槽锁定，先开总开关'; return; }
+    openPicker(m.id);
+  };
+  $('#pBody').querySelectorAll('[data-unplug]').forEach(el => {
+    el.onclick = () => unplugPlugin(m.id, el.dataset.unplug);
+  });
+  $('#pBody').querySelectorAll('[data-confirm]').forEach(el => {
+    el.onclick = () => confirmPending(m.id, el.dataset.confirm);
+  });
+}
+
+/* 点「+」：搜本地插件（扫 loop/ 里的 # plugin / # layer 头），一个直接装，多个让选 */
+async function openPicker(layer){
+  const box = $('#picker');
+  if (!box) return;
+  box.innerHTML = `<div class="pick"><div class="ph">SEARCHING</div><div class="none">正在扫本地插件…</div></div>`;
+  try {
+    const d = await (await fetch(`/api/agiloop/plugins?layer=${encodeURIComponent(layer)}`)).json();
+    if (!d || !d.ok) throw new Error((d && d.error) || '搜索失败');
+    const cands = (d.plugins || []).filter(p => !p.installed);
+    cands.forEach(p => { (state.catalog = state.catalog || {})[p.id] = p; });
+    if (!cands.length) {
+      box.innerHTML = `<div class="pick"><div class="ph">SEARCHED</div>
+        <div class="none">这一层本地没有可装的插件了。<br>插件要在脚本头写 <code># plugin: 名</code> 和 <code># layer: ${layer}</code> 才会被搜到。</div></div>`;
+      return;
+    }
+    if (cands.length === 1) return installPlugin(layer, cands[0].id);
+    box.innerHTML = `<div class="pick"><div class="ph">找到 ${cands.length} 个 · 选一个装</div>` +
+      cands.map(p => `<div class="row"><span class="nm">${p.name}</span><span class="fi">${p.id}</span>
+        <span class="yes" data-pick="${p.id}">装这个</span></div>`).join('') + `</div>`;
+    box.querySelectorAll('[data-pick]').forEach(el => {
+      el.onclick = () => installPlugin(layer, el.dataset.pick);
+    });
+  } catch (e) {
+    box.innerHTML = `<div class="pick"><div class="ph">SEARCH FAILED</div><div class="none">${e.message}</div></div>`;
+  }
+}
+
+async function installPlugin(layer, plugin){
+  try {
+    const d = await (await fetch('/api/agiloop/install', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ layer, plugin }),
+    })).json();
+    if (!d || !d.ok) throw new Error((d && d.error) || '装不上');
+    state.slots = state.slots || {};
+    state.slots[layer] = d.plugins;
+    state.on = MODULES.filter(x => slotPlugins(x.id).length).map(x => x.id);
+    save();
+    if (state.page === 'assemble') renderSlots(); else renderList();
+    select(layer);
+    $('#hint').textContent = `装上了 ${plugin} · 插槽 ${layer}`;
+  } catch (e) {
+    $('#hint').textContent = '没装上：' + e.message;
+  }
+}
+
+async function unplugPlugin(layer, plugin){
+  try {
+    const d = await (await fetch('/api/agiloop/unplug', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ layer, plugin }),
+    })).json();
+    if (!d || !d.ok) throw new Error((d && d.error) || '断不开');
+    state.slots[layer] = d.plugins;
+    state.on = MODULES.filter(x => slotPlugins(x.id).length).map(x => x.id);
+    save();
+    renderSlots(); select(layer);
+    $('#hint').textContent = `断开了 ${plugin} · 插槽 ${layer}`;
+  } catch (e) {
+    $('#hint').textContent = '没断开：' + e.message;
+  }
+}
+
+/* 黄灯条目：确认归层后写进 plugins.json，才允许装 */
+async function confirmPending(layer, plugin){
+  try {
+    const d = await (await fetch('/api/agiloop/confirm', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ layer, plugin }),
+    })).json();
+    if (!d || !d.ok) throw new Error((d && d.error) || '确认失败');
+    await new Promise(r => setTimeout(r, 80));
+    loadSlots();
+    $('#hint').textContent = `已确认 ${plugin} 归 ${layer} 层 · 现在可以装了`;
+  } catch (e) {
+    $('#hint').textContent = '没确认成：' + e.message;
+  }
+}
+
+/* 右栏的历史块：近 7 天计数 + 最近事件（都从各层自己的落盘文件来） */
+function ago(iso){
+  const t = Date.parse(iso);
+  if (!t) return '—';
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 90) return '刚刚';
+  if (s < 3600) return Math.round(s / 60) + ' 分钟前';
+  if (s < 86400) return Math.round(s / 3600) + ' 小时前';
+  return Math.round(s / 86400) + ' 天前';
+}
+function esc(s){
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+/* 其余六层：结构各不相同，由服务端按层生成 blocks，这里只负责画 */
+async function loadSlotDetail(id){
+  const box = $('#detail');
+  if (!box) return;
+  box.innerHTML = `<div class="chart-h"><span>数据</span><s>读取中…</s></div>`;
+  try {
+    const d = await (await fetch(`/api/agiloop/layer?id=${encodeURIComponent(id)}`)).json();
+    if (!box.isConnected) return;
+    if (!d || !d.ok) throw new Error((d && d.error) || '读不到');
+    const blocks = d.blocks || [];
+    box.innerHTML = blocks.map(b => {
+      const head = `<div class="chart-h"><span>${esc(b.title || '')}</span><s>${esc(b.sub || '')}</s></div>`;
+      if (b.type === 'kv') {
+        return head + b.rows.map(([k, v]) =>
+          `<div class="stat"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('');
+      }
+      if (b.type === 'bars') {
+        return head + `<div class="meters">` + b.items.map(x => {
+          const v = Math.max(0, Math.min(100, x.v || 0));
+          return `<div class="m-row"><span class="m-k">${esc(x.k)}</span>
+            <span class="m-v">${esc(x.note || Math.round(v) + '%')}</span>
+            <span class="m-bar"><i style="width:${v}%"></i></span></div>`;
+        }).join('') + `</div>`;
+      }
+      if (b.type === 'list') {
+        const items = (b.items || []).filter(x => x && (x.text || x.tag));
+        return head + (items.length
+          ? items.map(x => `<div class="ev"><span class="ev-t">${esc(x.tag || '')}</span>
+              <span class="ev-x">${esc(x.text || '')}${x.when ? `<em class="ev-w">${esc(x.when)}</em>` : ''}${x.sub ? `<div class="ev-sub">${esc(x.sub)}</div>` : ''}</span></div>`).join('')
+          : `<div class="ev"><span class="ev-t">—</span><span class="ev-x">没有记录。</span></div>`);
+      }
+      return '';
+    }).join('');
+  } catch {
+    box.innerHTML = `<div class="chart-h"><span>数据</span><s>读不到</s></div>`;
+  }
+}
+
+/* 情绪层：列哪些维度由「已装插件自己声明了哪些」决定（插件头 # dims:） */
+async function loadMood(){
+  const box = $('#moodwrap');
+  if (!box) return;
+  try {
+    const d = await (await fetch('/api/agiloop/heart')).json();
+    if (!box.isConnected) return;
+    if (!d || !d.ok) throw new Error((d && d.error) || '读不到');
+    const total = d.groups.reduce((n, g) => n + g.dims.length, 0);
+    const cnt = $('#moodCount');
+    if (cnt) cnt.textContent = `${d.groups.length} 个插件 · ${total} 维 · 实时`;
+    const all = d.groups.flatMap(g => g.dims);
+    const top = all.slice().sort((a, b) => b.v - a.v)[0] || { k: '—', v: 0, tier: '' };
+    const blocks = d.groups.map(g => {
+      const cap = `<div class="mg-name">${esc(g.name)}${g.plugin !== g.name ? ` · ${esc(g.plugin)}` : ''}</div>`;
+      if (!g.dims.length) return cap + `<div class="mg-none">这个插件不产数值</div>`;
+      return cap + g.dims.map(x => `<div class="m-row"><span class="m-k">${esc(x.k)}</span>
+        <span class="m-v">${x.known ? Math.round(x.v) + '%' : '—'}</span>
+        <span class="m-bar"><i style="width:${x.known ? Math.max(0, Math.min(100, x.v)) : 0}%"></i></span></div>`).join('');
+    }).join('');
+    box.innerHTML = `
+      <div class="gauge-wrap">${gaugeSVG(Math.max(0, Math.min(100, top.v)) / 100, false)}
+        <div><div class="gauge-num">${Math.round(top.v)}<small>%</small></div>
+             <div class="gauge-sub">${esc(top.k)}${top.tier ? ' · ' + esc(top.tier) : ''}</div></div></div>
+      ${blocks}
+      <div class="chart-h"><span>此刻</span><s>${esc(d.line || '')}</s></div>`;
+  } catch {
+    box.innerHTML = `<div class="chart-h"><span>读不到</span><s>loop/mood/mood.json</s></div>`;
+  }
+}
+
+async function toggleCore(on){
+  state.core = !!on;
+  renderSlots(); select(state.active);
+  $('#hint').textContent = on
+    ? 'AGI-Core 已接通 · 七层按装配图联动'
+    : 'AGI-Core 已关闭 · 各层单独跑，不走联动';
+  try {
+    const d = await (await fetch('/api/agiloop/toggle', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 'core', on: !!on }),
+    })).json();
+    if (!d || !d.ok) throw new Error('toggle failed');
+  } catch {
+    $('#hint').textContent = '没写进内核（loop/modules.json），这一下只记在本地';
+  }
+}
+
+/* 旧的层开关：现在只给本地缓存的 core 状态兜底，界面走 toggleCore / installPlugin */
+function mount(id, on){
+  if (on){
+    if (!state.on.includes(id)) state.on.push(id);
+    if (id !== 'core'){
+      const f = $('#flash');
+      // 闪光落在插槽上（找不到就退回屏幕中心）
+      const slot = document.querySelector(`.slot[data-slot="${id}"]`);
+      const r = slot ? slot.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+      f.style.setProperty('--fx', (r.left + r.width / 2) + 'px');
+      f.style.setProperty('--fy', (r.top + r.height / 2) + 'px');
+      f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    }
+  } else {
+    state.on = state.on.filter(x => x !== id);
+  }
+  save(); renderSlots();
+  if (id !== 'core') select(id);
+  $('#hint').textContent = id === 'core'
+    ? (coreOn() ? 'AGI-Core 已接通 · 七层按装配图联动' : 'AGI-Core 已关闭 · 各层单独跑，不走联动')
+    : (state.page === 'assemble' ? '把备用模块拖进空槽 · 点插槽看数据框' : '点左侧模块看数据');
+  fetch('/api/agiloop/toggle', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ id, on: !!on })
+  }).then(r => r.json()).then(d => {
+    if (!d || !d.ok) throw new Error((d && d.error) || 'toggle failed');
+  }).catch(() => {
+    $('#hint').textContent = '没写进内核（loop/modules.json），这一下只记在本地';
+  });
+}
+
+/* 插槽与插件以内核的 loop/modules.json 为准；拿不到才用本地缓存 */
+function loadSlots(){
+  if (!/^https?:$/.test(location.protocol)) { markOffline(); return; }
+  fetch('/api/agiloop/slots').then(r => r.json()).then(d => {
+    if (!d || !d.ok || !Array.isArray(d.slots)) return;
+    state.core = !!d.core;
+    state.slots = {};
+    state.pending = {};
+    d.slots.forEach(s => {
+      state.slots[s.id] = s.plugins || [];
+      state.pending[s.id] = s.pending || [];
+    });
+    state.on = d.slots.filter(s => (s.plugins || []).length).map(s => s.id);
+    save();
+    if (state.page === 'assemble') renderSlots(); else renderList();
+    select(state.active);
+    // 把已装插件的显示名补进 catalog（一个插槽一次，最多七次）
+    d.slots.filter(s => (s.plugins || []).length).forEach(s => {
+      fetch(`/api/agiloop/plugins?layer=${encodeURIComponent(s.id)}`).then(r => r.json()).then(j => {
+        if (!j || !j.ok) return;
+        (j.plugins || []).forEach(p => { state.catalog[p.id] = p; });
+        if (state.page === 'assemble') renderSlots();
+        select(state.active);
+      }).catch(() => {});
+    });
+  }).catch(() => markOffline());
+}
+
+function markOffline(){
+  state.offline = true;
+  document.body.classList.add('offline');
+  const h = $('#hint');
+  if (h) h.textContent = '离线预览：没连上内核（serve.mjs），数据区为空';
+  if (state.page === 'assemble') { renderSlots(); if (state.active) select(state.active); }
+}
+
+function setPage(p){
+  state.page = p;
+  document.body.className = p
+    + (document.body.classList.contains('nohero') ? ' nohero' : '')
+    + (state.offline ? ' offline' : '');
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.page === p));
+  if (!state.offline) {
+    $('#hint').textContent = p === 'home'
+      ? '切到「装配」管理七层模块'
+      : '点插槽 → 右边加插件';
+  }
+  if (p === 'assemble') renderSlots();
+  select(state.active);
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setPage(b.dataset.page));
+
+/* 2.5D：鼠标视差 + 四视角切换（正面 → 前侧 → 侧面 → 背面） */
+let mx = 0, my = 0, tx = 0, ty = 0, ang = 3;
+const sheets = [...document.querySelectorAll('#portrait .sheet')];
+function setAngle(f){
+  f = Math.max(0, Math.min(sheets.length - 1, f));
+  const i = Math.floor(f), t = f - i;
+  sheets.forEach((s, k) => { s.style.opacity = k === i ? (1 - t) : (k === i + 1 ? t : 0.001); });
+  if (i + 1 > sheets.length - 1){ sheets[sheets.length - 1].style.opacity = 1 - t; }
+}
+setAngle(3);
+addEventListener('mousemove', e => {
+  mx = (e.clientX / innerWidth - .5);
+  my = (e.clientY / innerHeight - .5);
+  // 鼠标越往边上，身子转得越多（0 = 背面，3 = 正面）
+  const want = Math.max(0, Math.min(3, 3 - Math.abs(mx) * 5.2));
+  ang += (want - ang) * 0.12;
+  setAngle(ang);
+});
+function loop(){
+  tx += (mx * 16 - tx) * .06;
+  ty += (my * 10 - ty) * .06;
+  heroInner.style.transform = `translate3d(${tx}px,${ty}px,0) rotateY(${tx * .06}deg) rotateX(${-ty * .06}deg)`;
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* 时钟 */
+function tick(){
+  const d = new Date();
+  $('#clock').textContent = [d.getHours(), d.getMinutes(), d.getSeconds()]
+    .map(n => String(n).padStart(2, '0')).join(':');
+}
+tick(); setInterval(tick, 1000);
+
+/* 截图钩子：#home / #assemble / #brain 之类 */
+/* 打包分享版不给立绘：图缺了就自动切成线条背景板 */
+(function heroProbe(){
+  try { if (new URLSearchParams(location.search).has('nohero')) document.body.classList.add('nohero') } catch {}
+  const probe = new Image()
+  probe.onerror = () => document.body.classList.add('nohero')
+  probe.src = 'assets/hero-front.png?probe=' + Date.now()
+})()
+
+const H = location.hash.replace(/^#/, '');
+if (H === 'turn1') setAngle(2);
+if (H === 'turn2') setAngle(1);
+if (H === 'turn3') setAngle(0);
+
+/* 跑在 DSH 插件里时，数据从宿主实时拿（file:// 下这段直接 404，忽略即可） */
+if (location.protocol === 'http:' || location.protocol === 'https:') {
+  fetch('/api/agiloop/state').then(r => r.json()).then(d => {
+    if (!d || !d.ok) return;
+    Object.keys(d.live).forEach(k => {
+      const m = MODULES.find(x => x.id === k);
+      if (m) Object.assign(m, d.live[k]);
+    });
+    const cur = document.querySelector('.m-item.on')?.dataset.id;
+    if (cur) select(cur);
+    const st = document.getElementById('status');
+    if (st && d.live.__meta) st.innerHTML = d.live.__meta;
+  }).catch(() => {});
+}
+if (H.startsWith('pick:')) {
+  /* 测试钩子：#pick:brain 直接展开那个插槽的「+」搜索面板 */
+  setPage('assemble');
+  select(H.slice(5));
+  setTimeout(() => openPicker(H.slice(5)), 700);
+} else if (H === 'assemble' || MODULES.some(m => m.id === H)) {
+  setPage('assemble');
+} else {
+  setPage('home');
+}
+if (H && MODULES.some(m => m.id === H)) select(H);
+loadSlots();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+tmp-fresh/
+tmp-gh/
+*.log
+*.zip
+loop/
+prototype/assets/
+.DS_Store
+Thumbs.db

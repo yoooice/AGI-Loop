@@ -1,0 +1,44 @@
+{
+  "name": "dsh-agiloop",
+  "version": "0.1.0",
+  "private": false,
+  "description": "AGI-LOOP 面板：左侧栏一级入口 + 主面板，内嵌本地 5942 服务（七层账本与装配页）",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yoooice/AGI-Loop.git"
+  },
+  "homepage": "https://github.com/yoooice/AGI-Loop#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "agent",
+    "loop",
+    "dashboard"
+  ]
+}
