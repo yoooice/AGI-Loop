@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-10T00:30:00+08:00",
+  "mood": {
+    "pleasure": 55, "closeness": 60, "calm": 50, "wonder": 52,
+    "energy": 70, "stress": 25, "boredom": 10, "beat": 0
+  },
+  "note": "示例数据，数值是编的。真实账本由 loop/mood/mood.py tick 写。"
+}

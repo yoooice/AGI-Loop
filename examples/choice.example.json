@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-10T00:30:00+08:00",
+  "pick": "fill-gap",
+  "score": 1.48,
+  "why": "worry=25、gaps=3",
+  "locked": false,
+  "all": [
+    {"id": "fill-gap", "score": 1.48, "mode": "make"},
+    {"id": "pick-seed", "score": 1.12, "mode": "make"},
+    {"id": "rest", "score": 0.31, "mode": "rest"}
+  ]
+}

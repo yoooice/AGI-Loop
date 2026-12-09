@@ -1,0 +1,21 @@
+[
+  {
+    "kind": "bet",
+    "file": "forecast/forecast.jsonl",
+    "what": "未结押注",
+    "cmd": "loop/forecast/forecast.py settle --auto"
+  },
+  {
+    "kind": "count",
+    "file": "spread-open.json",
+    "field": "open",
+    "label": "举一反三",
+    "unit": "条 seed 还没选",
+    "cmd": "loop/spread/spread.py show"
+  },
+  {
+    "kind": "line",
+    "file": "choice-line.json",
+    "cmd": "loop/choice/choice.py pick --id <动作>"
+  }
+]
