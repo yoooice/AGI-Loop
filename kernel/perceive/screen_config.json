@@ -1,0 +1,38 @@
+{
+  "interval_sec": 2,
+  "all_screens": true,
+  "diff_threshold": 1.5,
+  "changed_pct_threshold": 3.0,
+  "settle_sec": 1.5,
+  "global_cooldown_sec": 30,
+  "same_window_cooldown_sec": 120,
+  "max_events_per_hour": 20,
+  "retention_hours": 168,
+  "whitelist_processes": [
+    "code",
+    "msedge",
+    "chrome",
+    "firefox",
+    "explorer",
+    "notepad",
+    "winword",
+    "excel",
+    "powerpnt",
+    "acrobat",
+    "bilibili",
+    "obs64",
+    "devenv"
+  ],
+  "deny_title_keywords": [
+    "密码",
+    "password",
+    "登录",
+    "支付",
+    "银行",
+    "验证码",
+    "私信",
+    "微信",
+    "qq"
+  ],
+  "question": "这是电脑屏幕截图。请用一句话说明屏幕上正在做什么（应用、主要窗口、关键文字），只陈述看到的内容。"
+}

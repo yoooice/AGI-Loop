@@ -1,0 +1,8 @@
+{
+  "_note": "理想状态。只写能被现有日志量出来的东西；前四维是「别断」，第五维是「有没有长新东西」。",
+  "checkin_days": 1,
+  "browse_days": 7,
+  "wiki_pages_7d": 1,
+  "self_trigger_days": 1,
+  "new_artifact_days": 10
+}

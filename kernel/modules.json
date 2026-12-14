@@ -1,0 +1,97 @@
+{
+  "updated": "2026-12-14T14:08:46.000Z",
+  "note": "装配页的插槽状态。core 是总开关：它关着，下面七层即使 on 也不会跑（run.py 的 modules_on() 会返回空集）。改这个文件即可，不需要重启。",
+  "modules": {
+    "core": {
+      "name": "AGI-Core",
+      "kind": "核心",
+      "on": true,
+      "tasks": []
+    },
+    "brain": {
+      "name": "记忆",
+      "kind": "认知层",
+      "on": true,
+      "tasks": [
+        "goal-sync",
+        "learn"
+      ],
+      "plugins": [
+        "goal-sync",
+        "gaps",
+        "think",
+        "purpose",
+        "choice",
+        "learn"
+      ]
+    },
+    "ear": {
+      "name": "听觉神经",
+      "kind": "感知层",
+      "on": true,
+      "tasks": [
+        "brief"
+      ],
+      "plugins": [
+        "brief",
+        "perceive"
+      ]
+    },
+    "eye": {
+      "name": "视觉神经",
+      "kind": "判断层",
+      "on": true,
+      "tasks": [
+        "forecast-sync"
+      ],
+      "plugins": [
+        "forecast"
+      ]
+    },
+    "mouth": {
+      "name": "表达",
+      "kind": "表达层",
+      "on": true,
+      "tasks": [],
+      "plugins": [
+        "sign"
+      ]
+    },
+    "heart": {
+      "name": "情绪",
+      "kind": "状态层",
+      "on": true,
+      "tasks": [
+        "pulse"
+      ],
+      "plugins": [
+        "pulse",
+        "heartbeat_probe",
+        "mood"
+      ]
+    },
+    "hand": {
+      "name": "执行",
+      "kind": "执行层",
+      "on": true,
+      "tasks": [
+        "plan-check",
+        "act"
+      ],
+      "plugins": [
+        "plan-check",
+        "check",
+        "act"
+      ]
+    },
+    "tail": {
+      "name": "拓展插槽",
+      "kind": "冻结层",
+      "on": true,
+      "tasks": [],
+      "plugins": [
+        "reflex"
+      ]
+    }
+  }
+}

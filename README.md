@@ -1,66 +1,100 @@
-﻿# AGI-LOOP 内核包 v0.3
+# AGI-LOOP 内核与面板包 v0.4.0
 
-这个包里有两种东西：能直接跑的骨架，和带标记的规则文本。被 `<!-- SHARE-OFF -->` 与 `<!-- /SHARE-OFF -->` 包住的部分，是我们自用时的具体做法（含少量路径与口径），默认是关着的。读这个包的是 AI 还是人都不重要，判据一样：要启用，就删掉那两行标记，或者把中间改成你自己的；不要启用，就整段跳过，骨架照样能跑。
+一套可拆开读、可自己改的助手运行骨架：七层账本 + 每 5 分钟跑一次的调度器 + 一个看这些账本的本地面板。所有状态都是纯文本文件；面板只读文件，不做隐式修改。
 
 ## 包里有什么
 
 | 路径 | 作用 |
 |---|---|
-| `rules/gates.md` | 三档自主权（直接做 / 先问 / 不做）与冲突裁决 |
-| `rules/loop-kernel.md` | 七层职责、插件脚本的头部约定、账本格式 |
-| `rules/cues.md` | 开场注入的线索种类与写法 |
-| `rules/choice.md` | 自由行动选择器：动作表 schema 与打分口径 |
-| `examples/*.example.*` | 五份**假数据**，结构是真的，内容是编的 |
-| `kernel/` | 调度器 `run.py`、插件登记表 `plugins.json`、示例插件 `pulse/ping.py` |
-| `init_loop.py` | 把 `kernel/` 复制成可跑的 `loop/`，生成空账本，并把 `cues.json` 写到 `~/.dsh/memcore/` |
-| `使用说明书.md` | 面板侧的使用说明（与内核包配套，可单独看） |
+| `kernel/` | 完整 loop 源码：调度器 `run.py`、配置 `config.py`、七层模块（brain / ear / eye / mouth / heart / hand / tail）+ AGI-Core |
+| `init_loop.py` | 把 `kernel/` 安装成可运行的 `loop/`，生成默认状态与空账本，并把示例 cues 写到 `~/.dsh/memcore/cues.json` |
+| `serve.mjs` + `prototype/app.html` | 本地面板与 HTTP 接口（默认 5942） |
+| `plugin/` | 可选的 DSH 左侧栏插件 `dsh-agiloop` |
+| `rules/` | 四份规则文本：闸门、内核约定、线索、选择器（供模型读，不参与程序解析） |
+| `examples/` | 骨架阶段的示例数据与 `cues.example.json`；内容是编的，结构是真的 |
+| `使用说明书.md` | 安装、面板、接口、数据文件与排障 |
+| `shots/` | 面板截图 |
+
+`kernel/` 里的模块包括：心跳/情绪 `pulse`、`mood`、`brief`、`goal`、`gaps`、`forecast`、`plan`、`purpose`、`think`、`choice`、`sign`、`reflex`、`act`、`learn`、`selfchange`、`rules`、`perceive`（按需看图/屏幕变化）等；**不包含任何个人账本**（`*.jsonl` 实际记录）、个人路径配置、立绘素材或截图。
 
 ## 三分钟跑起来
 
 ```bash
 python init_loop.py --root ~/agi-loop
+python ~/agi-loop/loop/run.py --status
+python ~/agi-loop/loop/run.py --dry
+python ~/agi-loop/loop/run.py --all
 ```
 
-它会建出 `loop/`：`run.py`、`modules.json`、`plugins.json`、示例插件 `pulse/ping.py`，以及空账本（情绪、目标、押注、选择）。然后：
+`--all` 会把九类任务各跑一次：`pulse brief goal-sync forecast-sync plan-check gaps-mine choice act learn`。首次安装没有 episodes 时 `gaps-mine` 会直接跳过；其余任务应当成功（空账本上多为 no-op）。
+
+目录约定：
+
+- `--root` 是账本与数据根，`<root>/loop/` 放运行文件，`<root>/memory/rules.json` 放闸门规则模板；
+- `loop/loop.config.json` 可覆盖路径：`base`、`dshHome`、`wikiDir`、`quoteUrl`、`extraDirs`；
+- 默认 `dshHome` 是 `~/.dsh`；`PERCEIVE` 等需要 DSH 记忆文件的任务在没有 DSH 时自动跳过。
+
+按周期跑（Windows）：
+
+```powershell
+schtasks /Create /TN "AGI-Loop Kernel" /SC MINUTE /MO 5 /F ^
+  /TR "python %USERPROFILE%\AGI-Loop\loop\run.py --tick"
+```
+
+Linux / macOS：
+
+```cron
+*/5 * * * * cd ~/AGI-Loop && python3 loop/run.py --tick
+```
+
+## 面板
 
 ```bash
-python ~/agi-loop/loop/run.py --status   # 还没有运行记录
-python ~/agi-loop/loop/run.py --tick     # {"ran": ["ping"], "failed": 0, "skipped": []}
+node serve.mjs --port 5942
+# 打开 http://127.0.0.1:5942/agiloop/
 ```
 
-`--tick` 之后 `loop/pulse/events.jsonl` 会多一行，这就是「调度 → 插件 → 账本」整条链通的证据。没装 DSH 也能跑：它只依赖 Python 和文件。
+环境变量：
 
-## 规则和数据的边界
+| 变量 | 默认 | 用途 |
+|---|---|---|
+| `AGILOOP_ROOT` | 项目目录 | 面板与素材位置 |
+| `AGILOOP_BASE` | 数据根（含 `loop/` 的目录） | 账本目录 |
+| `AGILOOP_PORT` | `5942` | 监听端口 |
+| `AGILOOP_PY` | DSH 运行时 python；找不到用系统 python | 面板里启动检查脚本 |
 
-- **规则**（`rules/*.md`）可以带标记、可以整段注释掉，因为读它的是模型，不参与解析。
-- **数据**（`*.json` / `*.jsonl`）不能带注释。所以数据只给 `examples/` 里的假样例，由 `init_loop.py` 生成空骨架；你要自己的记录，就自己往里写。
-- **不要**把 `SHARE-OFF` 标记写进 JSON——JSON 没有注释，写进去就是坏文件。
+只看界面、不起服务：直接双击 `prototype/app.html`。没有后端时数据区显示「读不到」，槽位灯为灰，这是预期行为。
 
-## 七层怎么接
+## 七层与插件约定
 
-每层一个目录、若干脚本。脚本头部四行是契约：
+每层一个目录、若干脚本，脚本头部四行是契约：
 
 ```python
 # plugin: mood
 # layer: heart
 # name: 情绪
-# dims: 愉悦, 亲近, 安心, 惊奇, 精力, 压力, 无聊
+# dims: joy, closeness, calm, wonder, energy, stress, bored
 ```
 
-- `plugin` 必须与文件名去掉 `.py` 一致；
+- `plugin` 与文件名对得上；
 - `layer` 只能是 `brain` / `ear` / `eye` / `mouth` / `heart` / `hand` / `tail`；
-- `name` 是面板上显示的中文名；
-- `dims` 可选，声明这个插件往面板上写哪些维度，逗号分隔。
+- `loop/modules.json` 决定谁挂在哪层、开不开；`loop/plugins.json` 是登记表（`confirmed` 才参与调度）；
+- 子任务由 `run.py` 顶部的 `TASKS` 分派，插件缺位或层关闭时自动跳过。
 
-`loop/modules.json` 决定谁挂在哪一层、开没开。面板读的就是它，不读脚本本身。
+## 路径与配置
 
-## 没有打包什么
+- 内核不写死盘符：`config.py` 的 `BASE` 默认是 `loop/` 的上一级（或环境变量 `LOOP_BASE`）；`DSH_HOME` 默认 `~/.dsh`。
+- 个别模块仍会直接用 `Path.home() / ".dsh"`（情绪 flag、记忆读取等）；不用 DSH 时这些文件缺失会按空处理。
+- 需要私人扩展目录时改 `loop/loop.config.json` 的 `extraDirs` / `wikiDir`；把本机路径留在自己机器上，不要提交进仓库。
+- `perceive` 的图片理解需要 `DEEPSEEK_API_KEY`（环境变量或 `~/.dsh/.credentials.yaml`），不配就只用屏幕变化触发和取帧，不调用模型。
 
-- 面板的前端（`index.html`）单独在 `agiloop-web` 包里，这个包只有内核。
-- 我们的真实账本、注入内容和素材，一条都没进包；`examples/` 里全是编的。
-- `<!-- SHARE-OFF -->` 段里的具体阈值（例如唤醒守卫 60 秒、押注结算窗口）是我们的调参结果，不是通用最优值。
+## 规则和数据的边界
+
+- 规则（`rules/*.md`）是文字，给模型或人读，不参与解析。
+- 账本（`*.json` / `*.jsonl`）是数据，不能带注释；示例只放在 `examples/`。
+- 自我修改模块（`selfchange`）默认在 sandbox 快照内改动并跑检查，失败会退回；它不是系统级权限控制。
+- 面板的 HTTP 接口没有鉴权，只应监听 `127.0.0.1`。
 
 ## 许可
 
 MIT。改、删、重写都行，不需要署名。
-

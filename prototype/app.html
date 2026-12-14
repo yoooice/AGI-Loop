@@ -269,11 +269,22 @@
 
   /* ── 右栏：分项 / 近 7 天 / 最近事件 ── */
   .meters{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
-  .m-row{display:grid;grid-template-columns:88px 42px 1fr;align-items:center;gap:8px}
+  .m-row{display:grid;grid-template-columns:30px 34px 40px 1fr 40px;align-items:center;gap:6px}
   .m-k{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .m-v{font-size:11px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+  .m-v{font-size:11.5px;color:#dbe4ef;font-variant-numeric:tabular-nums;font-weight:600}
+  .m-v-l{text-align:left}
+  .m-row.stat{grid-template-columns:1fr auto}
+  .m-end{font-size:9.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-end.neg{text-align:right}
+  .m-end.pos{text-align:left}
   .m-bar{height:4px;background:rgba(150,170,200,.14);position:relative;display:block}
   .m-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
+  /* 双极轴（情绪）：中点 50，向两侧拉开；左端负向词、右端正向词 */
+  .m-div-track{position:relative;height:9px;background:rgba(150,170,200,.10);border-radius:2px}
+  .m-div-track::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(216,255,71,.32)}
+  .m-div-fill{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:2px}
+  .m-div-fill.r{left:50%}
+  .m-div-fill.l{right:50%}
   .spark{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:66px}
   .spark .d{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
   .spark .d i{width:100%;min-height:2px;background:linear-gradient(180deg,var(--acc),rgba(216,255,71,.16))}
@@ -697,7 +708,7 @@ function renderSlotPanel(m){
   const cards = ps.map(id => {
     const c = (state.catalog && state.catalog[id]) || {};
     return `<div class="win">
-      <div class="wt">${c.name || id}</div><div class="wi">${id}</div>
+      <div class="wt">${c.name || id}</div><div class="wi" title="${id}">${(c.entry || id).split('/').pop()}</div>
       <span class="wx" data-unplug="${id}">断开</span></div>`;
   }).join('');
 
@@ -887,15 +898,32 @@ async function loadMood(){
     const top = all.slice().sort((a, b) => b.v - a.v)[0] || { k: '—', v: 0, tier: '' };
     const blocks = d.groups.map(g => {
       const cap = `<div class="mg-name">${esc(g.name)}${g.plugin !== g.name ? ` · ${esc(g.plugin)}` : ''}</div>`;
-      if (!g.dims.length) return cap + `<div class="mg-none">这个插件不产数值</div>`;
-      return cap + g.dims.map(x => `<div class="m-row"><span class="m-k">${esc(x.k)}</span>
-        <span class="m-v">${x.known ? Math.round(x.v) + '%' : '—'}</span>
-        <span class="m-bar"><i style="width:${x.known ? Math.max(0, Math.min(100, x.v)) : 0}%"></i></span></div>`).join('');
+      if (!g.dims.length) {
+        const stats = (g.stats || []).map(([k, v]) => `<div class="m-row stat"><span class="m-k">${esc(k)}</span>
+          <span class="m-v">${esc(v)}</span></div>`).join('');
+        return cap + (stats || `<div class="mg-none">没有可显示的数值</div>`);
+      }
+      return cap + g.dims.map(x => {
+        const label = esc(x.label || x.k)
+        if (!x.known) return `<div class="m-row"><span class="m-v m-v-l">—</span><span class="m-k">${label}</span>
+          <span class="m-end" style="grid-column:3 / 6">非数值</span></div>`
+        const v = Math.max(0, Math.min(100, x.v))
+        if (x.axis) {
+          // 中线 0，正负各到 100：v=50 → 0，v=100 → +100，v=0 → -100
+          const s = Math.round((v - 50) * 2)
+          return `<div class="m-row"><span class="m-v m-v-l">${s > 0 ? '+' : ''}${s}</span><span class="m-k">${label}</span>
+            <span class="m-end neg">${esc(x.axis[1])}</span>
+            <span class="m-div-track"><i class="m-div-fill ${s >= 0 ? 'r' : 'l'}" style="width:${Math.abs(s) / 2}%"></i></span>
+            <span class="m-end pos">${esc(x.axis[0])}</span></div>`
+        }
+        return `<div class="m-row"><span class="m-v m-v-l">${Math.round(v)}%</span><span class="m-k">${label}</span>
+          <span class="m-end"></span><span class="m-bar"><i style="width:${v}%"></i></span><span class="m-end"></span></div>`
+      }).join('');
     }).join('');
     box.innerHTML = `
       <div class="gauge-wrap">${gaugeSVG(Math.max(0, Math.min(100, top.v)) / 100, false)}
         <div><div class="gauge-num">${Math.round(top.v)}<small>%</small></div>
-             <div class="gauge-sub">${esc(top.k)}${top.tier ? ' · ' + esc(top.tier) : ''}</div></div></div>
+             <div class="gauge-sub">${esc(top.label || top.k)}${top.tier && top.tier !== (top.label || top.k) ? ' · ' + esc(top.tier) : ''}</div></div></div>
       ${blocks}
       <div class="chart-h"><span>此刻</span><s>${esc(d.line || '')}</s></div>`;
   } catch {
@@ -1081,6 +1109,9 @@ loadSlots();
 </script>
 </body>
 </html>
+
+
+
 
 
 

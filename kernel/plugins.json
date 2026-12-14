@@ -1,12 +1,152 @@
 {
-  "updated": "2026-12-07T15:00:00.000Z",
+  "updated": "2026-12-14T14:08:46.000Z",
   "note": "插槽插件的权威登记表。confirmed:false 的是按文件名推断出来的，面板里黄灯，点确认后才算数。",
   "plugins": [
     {
-      "id": "ping",
+      "id": "forecast",
+      "layer": "eye",
+      "name": "押注",
+      "entry": "loop/forecast/forecast.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "gaps",
+      "layer": "brain",
+      "name": "落差",
+      "entry": "loop/gaps/gaps.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "goal-sync",
+      "layer": "brain",
+      "name": "目标同步",
+      "entry": "loop/goal/goal.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "plan-check",
+      "layer": "hand",
+      "name": "计划检查",
+      "entry": "loop/plan/plan_check.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "pulse",
+      "layer": "heart",
+      "name": "心跳",
+      "entry": "loop/pulse/pulse.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "purpose",
+      "layer": "brain",
+      "name": "目的向量",
+      "entry": "loop/purpose/purpose.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "reflex",
+      "layer": "tail",
+      "name": "反射",
+      "entry": "loop/reflex/reflex.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "sign",
+      "layer": "mouth",
+      "name": "签字",
+      "entry": "loop/sign/sign.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "think",
+      "layer": "brain",
+      "name": "思考",
+      "entry": "loop/think/think.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "brief",
+      "layer": "ear",
+      "name": "听觉简报",
+      "entry": "loop/wake/brief.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "heartbeat_probe",
       "layer": "heart",
       "name": "心跳探针",
-      "entry": "loop/pulse/ping.py",
+      "entry": "loop/extra/heartbeat_probe.py",
+      "source": "header",
+      "confirmed": true,
+      "dims": [
+        "beat"
+      ]
+    },
+    {
+      "id": "mood",
+      "layer": "heart",
+      "name": "情绪",
+      "entry": "loop/mood/mood.py",
+      "source": "header",
+      "confirmed": true,
+      "dims": [
+        "joy",
+        "closeness",
+        "calm",
+        "wonder",
+        "energy",
+        "stress",
+        "bored"
+      ]
+    },
+    {
+      "id": "check",
+      "layer": "hand",
+      "name": "check",
+      "entry": "loop/selfchange/check.py",
+      "source": "inferred",
+      "confirmed": true
+    },
+    {
+      "id": "choice",
+      "layer": "brain",
+      "name": "自由行动",
+      "entry": "loop/choice/choice.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "act",
+      "layer": "hand",
+      "name": "行动闭环",
+      "entry": "loop/act/act.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "learn",
+      "layer": "brain",
+      "name": "学习回灌",
+      "entry": "loop/learn/learn.py",
+      "source": "header",
+      "confirmed": true
+    },
+    {
+      "id": "perceive",
+      "layer": "ear",
+      "name": "屏幕变化感知",
+      "entry": "loop/perceive/screen_watch.py",
       "source": "header",
       "confirmed": true
     }

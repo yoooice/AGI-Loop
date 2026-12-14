@@ -1,0 +1,8 @@
+{
+  "_comment": "复制成 loop/loop.config.json 再改。不改也能跑：默认把仓库根当 BASE、把你家目录下的 .dsh/memcore 当宿主记忆目录。",
+  "base": null,
+  "dshHome": null,
+  "wikiDir": null,
+  "quoteUrl": null,
+  "extraDirs": []
+}

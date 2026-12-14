@@ -1,0 +1,7 @@
+{
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-flash",
+  "max_side": 1600,
+  "timeout": 120,
+  "api_key_env": "DEEPSEEK_API_KEY"
+}

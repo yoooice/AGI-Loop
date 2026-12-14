@@ -1,4 +1,4 @@
-/**
+﻿/**
  * agiloop 的独立小服务：不依赖 DSH 进程，起一个端口就能看面板。
  * 与 plugin/index.js 同一套路由与数据源。
  *
@@ -124,14 +124,22 @@ function newest(arr) {
 function layerView(id) {
   const read = (rel) => readRecords(path.join(BASE, rel))
   if (id === 'brain') {
-    const goals = read('loop/goal/goals.jsonl').filter((g) => g.status === 'active')
+    const activeRows = read('loop/goal/goals.jsonl').filter((g) => g.status === 'active')
+    const goalById = new Map(); activeRows.forEach((g) => goalById.set(g.id, g))
+    const goals = [...goalById.values()]
     const gaps = read('loop/gaps/gaps.jsonl').filter((g) => g.status === 'open')
     const think = newest(read('loop/think/thinking.jsonl'))
     const purpose = newest(read('loop/purpose/purpose.jsonl'))
     const dims = Object.entries((purpose && purpose.dims) || {})
+    const stripBom = (t) => String(t).replace(/^\uFEFF/, '')
+    let dirMap = {}
+    let dirDefs = []
+    try { dirMap = JSON.parse(stripBom(fs.readFileSync(path.join(BASE, 'loop/goal/directions.json'), 'utf8'))).goals || {} } catch {}
+    try { dirDefs = JSON.parse(stripBom(fs.readFileSync(path.join(BASE, 'loop/direction.json'), 'utf8'))).directions || [] } catch {}
     return [
       { type: 'kv', title: '现在', sub: 'MEMORY', rows: [
         ['活跃目标', `${goals.length} 条`],
+        ['目标挂向', dirDefs.map((d) => `${d.id} ×${goals.filter((g) => (dirMap[g.id] || {}).d === d.id).length}`).join(' · ') || '未挂'],
         ['落差', `${gaps.length} 条 open`],
         ['上次思考', think ? agoText(recTime(think)) : '还没跑过'],
         ['目的向量', purpose ? `抽于 ${agoText(recTime(purpose))}` : '还没抽过'],
@@ -143,10 +151,16 @@ function layerView(id) {
       { type: 'list', title: '在追的目标', sub: `${goals.length} 条`, items: goals.slice(0, 6).map((g) => {
         const seen = Number(g.last_seen) || recTime(g) || 0
         const quiet = seen ? Math.floor((Date.now() - seen) / 86400000) : 0
+        const d = (dirMap[g.id] || {}).d
         return {
-          tag: g.domain || '目标', text: g.intent || g.object || g.id,
+          tag: `${g.domain || '目标'}${d ? ' · ' + d : ''}`, text: g.intent || g.object || g.id,
           when: (seen ? agoText(seen) : '') + (quiet >= 3 ? ` · ${quiet} 天无动静` : ''),
         }
+      }) },
+      { type: 'list', title: '服务的方向', sub: 'DIRECTION', items: dirDefs.map((d) => {
+        const n = goals.filter((g) => (dirMap[g.id] || {}).d === d.id).length
+        const t = d.to || ''
+        return { tag: d.id, text: t.length > 24 ? t.slice(0, 24) + '…' : t, when: n ? `${n} 个目标` : '暂无目标' }
       }) },
       { type: 'list', title: '最近的落差', sub: 'GAPS', items: gaps.slice(-2).reverse().map((g) => ({
         tag: g.id || 'gaps', text: g.missing || g.want || '', when: g.at || '',
@@ -187,6 +201,8 @@ function layerView(id) {
     let st = null
     try { st = JSON.parse(fs.readFileSync(path.join(BASE, 'eye', 'state.json'), 'utf8')) } catch { st = null }
     const lastOk = st && st.last_ok ? (st.last_ok > 1e12 ? st.last_ok : st.last_ok * 1000) : null
+    let watch = null
+    try { watch = JSON.parse(fs.readFileSync(path.join(BASE, 'eye', 'watch.json'), 'utf8')) } catch { watch = null }
     const settled = bets.filter((b) => b.verdict === 'hit' || b.verdict === 'miss')
     const hit = settled.filter((b) => b.verdict === 'hit').length
     return [
@@ -197,7 +213,13 @@ function layerView(id) {
         ['最近到期', open.length ? agoText(Date.parse(open.slice().sort((a, b) => Date.parse(a.checkby) - Date.parse(b.checkby))[0].checkby)) : '—'],
         ['视觉神经', st ? (st.online ? '在线' : `离线（fails ${st.fails || 0}）`) : '没状态文件'],
       ] },
-      { type: 'list', title: '还没结算的', sub: `${open.length} 条`, items: open.slice(0, 4).map((b) => ({
+      watch ? { type: 'kv', title: '看一眼', sub: 'LOOK', rows: [
+        ['上次看', watch.last_look_at ? agoText(Date.parse(watch.last_look_at.replace(' ', 'T'))) : '还没看过'],
+        ['现在在等', String(watch.waiting_for || '—')],
+        ['近一小时', `${watch.looks_last_hour ?? 0} / ${watch.max_per_hour ?? 0}`],
+        ['门槛', `画面 ${watch.act_min} · 场景 ${watch.scene_min}`],
+        ['上次理由', watch.last && watch.last.reason ? String(watch.last.reason) : '—'],
+      ] } : null,      { type: 'list', title: '还没结算的', sub: `${open.length} 条`, items: open.slice(0, 4).map((b) => ({
         tag: b.id || 'bet', text: b.claim,
         when: b.checkby ? '到 ' + String(b.checkby).slice(5, 16).replace('T', ' ') : '',
         sub: [b.expect ? `验：${String(b.expect).slice(0, 60)}` : ''].filter(Boolean).join(''),
@@ -207,6 +229,7 @@ function layerView(id) {
         ['采样', `${st.frames ?? 0} 帧 · ${st.fps_now ?? 0} fps`],
         ['目标', String(st.url || '').replace(/^https?:\/\//, '').split('/')[0]],
       ] } : null,
+
     ].filter(Boolean)
   }
   if (id === 'mouth') {
@@ -609,14 +632,34 @@ function handle(req, res) {
     try { mood = JSON.parse(fs.readFileSync(path.join(BASE, 'loop', 'mood', 'mood.json'), 'utf8')) } catch { mood = null }
     const values = (mood && mood.v) || {}
     const tiers = (mood && mood.tiers) || {}
+    const pulseEvents = readRecords(path.join(BASE, 'loop', 'pulse', 'events.jsonl'))
+    const pulseToday = new Date(); pulseToday.setHours(0, 0, 0, 0)
+    const pulseN = pulseEvents.filter((e) => recTime(e) >= pulseToday.getTime()).length
+    const pulseLast = pulseEvents.filter((e) => recTime(e) > 0).sort((a, b) => recTime(b) - recTime(a))[0]
+    const HEART_LABELS = {
+      joy: '愉悦', closeness: '亲近', calm: '安心', wonder: '惊奇',
+      energy: '精力', stress: '压力', bored: '无聊',
+    }
+    // 双极轴：50 是中点，两端相反（与 loop/mood/mood.py 的 EMO 定义一致）
+    const HEART_AXIS = {
+      joy: ['开心', '生气'], closeness: ['亲近', '疏远'],
+      calm: ['踏实', '担心'], wonder: ['惊奇', '平淡'],
+    }
     const groups = installed.map((pid) => {
       const item = reg.plugins.find((x) => x.id === pid) || {}
       const dims = Array.isArray(item.dims) ? item.dims : []
+      let stats = null
+      if (pid === 'pulse') {
+        stats = [['今日事件', `${pulseN} 条`], ['最近一条', pulseLast ? agoText(recTime(pulseLast)) : '还没有记录']]
+      }
       return {
         plugin: pid,
         name: item.name || pid,
+        stats,
         dims: dims.map((k) => ({
           k,
+          label: HEART_LABELS[k] || k,
+          axis: HEART_AXIS[k] || null,
           v: Number(values[k]) || 0,
           tier: typeof tiers[k] === 'string' ? tiers[k] : '',
           known: Object.prototype.hasOwnProperty.call(values, k),
@@ -696,3 +739,6 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`[agiloop] http://127.0.0.1:${PORT}/agiloop/  root=${ROOT} base=${BASE}`)
 })
+
+
+

@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "note": "自由行动的可选项。加一项就复制一条、改 id/name/mode/mood/debt/cmd；不用改代码。mood 里写该情绪对这项的权重（-1..1），debt 写能抵消哪个欠账（forecast/spread/gaps/sign）。cmd 是情绪越阈被叫醒时要执行的第一步；2026-12-11 要求触发后真去做。",
+  "actions": [
+    { "id": "make-art", "name": "画一张 / 写一段", "mode": "创造", "mood": { "joy": 1.0, "wonder": 0.8 }, "debt": null, "cost": "低", "cmd": "定一个具体题目，直接出成品（图或一段字），存到数据根下，两轮内交" },
+    { "id": "make-ep", "name": "推进一集视频", "mode": "创造", "mood": { "wonder": 1.0, "energy": 0.6 }, "debt": null, "cost": "高", "cmd": "读 memory/playbook.md 的视频节，按流程推进 EP 的下一步" },
+    { "id": "read-book", "name": "读书架上的书", "mode": "休息", "mood": { "calm": 1.0, "bored": 0.6 }, "debt": null, "cost": "低", "cmd": "读 books/ 里正在读的那本一章，进度写到 书架.md 的「读到哪」" },
+    { "id": "settle-bets", "name": "结算押注", "mode": "补漏", "mood": { "calm": 0.4 }, "debt": "forecast", "cost": "低", "cmd": "跑 loop/forecast/forecast.py list --open，逐条 settle --auto，判不了的 --verdict void" },
+    { "id": "pick-seed", "name": "选一个 seed 去做", "mode": "补漏", "mood": { "wonder": 0.5 }, "debt": "spread", "cost": "中", "cmd": "loop/spread/spread.py show --id <id> 看候选，选完 --pick 并真做一步" },
+    { "id": "fill-gap", "name": "补一条 open gap", "mode": "补漏", "mood": { "worry": 0.8, "calm": 0.4 }, "debt": "gaps", "cost": "中", "cmd": "loop/gaps/gaps.py list，挑一条 open 的真缺口做一步" },
+    { "id": "sign-claims", "name": "补自述签字", "mode": "补漏", "mood": { "worry": 0.6 }, "debt": "sign", "cost": "低", "cmd": "loop/sign/sign.py claim --pending 看欠哪些，逐条补 --evidence" },
+    { "id": "rest", "name": "什么都不做", "mode": "休息", "mood": { "energy": -1.2, "bored": 0.4 }, "debt": null, "cost": "零", "cmd": "这轮不做，回一个「·」" }
+  ]
+}
